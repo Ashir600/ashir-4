@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blog - CodeCraft Academy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav container">
+            <a href="index.html" class="logo">CodeCraft <span>Academy</span></a>
+            <div class="nav-menu" id="nav-menu">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                    <li><a href="courses.html" class="nav-link">Programs</a></li>
+                    <li><a href="blog.html" class="nav-link active">Blog</a></li>
+                    <li><a href="contact.html" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-close" id="nav-close">×</div>
+            </div>
+            <div class="nav-actions">
+                <a href="admin.html" class="btn btn-outline">Admin</a>
+                <div class="nav-toggle" id="nav-toggle">☰</div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Tech Tips & Career Guides</h1>
+                <p>Learn coding best practices and interview tips</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container" id="blog-posts"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 CodeCraft Academy. All rights reserved. | <a href="admin.html">Admin Portal</a></p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        const posts = JSON.parse(localStorage.getItem('blogPosts')) || [];
+        document.getElementById('blog-posts').innerHTML = posts.filter(p => p.visible).map(p => `
+            <div class="blog-card">
+                <h3>${p.title}</h3>
+                <p class="blog-meta">Posted on ${p.date}</p>
+                <p>${p.content}</p>
+            </div>
+        `).join('') || '<p style="text-align:center;">No posts yet. Check back later!</p>';
+    </script>
+</body>
+</html>

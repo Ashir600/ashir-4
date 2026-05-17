@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CodeCraft Academy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+      .admin-wrapper { display: flex; min-height: calc(100vh - 140px); }
+      .admin-sidebar {
+            width: 250px; background: var(--bg-alt); border-right: 1px solid var(--border);
+            padding: 2rem 1rem;
+        }
+      .admin-sidebar h3 { margin-bottom: 1.5rem; color: var(--primary); }
+      .admin-nav { list-style: none; }
+      .admin-nav li { margin-bottom: 0.5rem; }
+      .admin-nav button {
+            width: 100%; text-align: left; padding: 0.75rem 1rem; border: none;
+            background: transparent; border-radius: var(--radius); cursor: pointer;
+            font-family: var(--font-main); font-size: 1rem; color: var(--text);
+        }
+      .admin-nav button:hover,.admin-nav button.active { background: var(--primary); color: white; }
+      .admin-content { flex: 1; padding: 2rem; }
+      .admin-tab { display: none; }
+      .admin-tab.active { display: block; }
+      .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+      .stat-box { background: var(--bg-alt); padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--border); }
+      .stat-box h3 { font-size: 2rem; color: var(--primary); }
+      .data-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+      .data-table th,.data-table td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+      .data-table th { background: var(--bg-alt); }
+      .action-btns { display: flex; gap: 0.5rem; }
+      .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.875rem; }
+      .btn-danger { background: #DC2626; color: white; }
+      .btn-danger:hover { background: #B91C1C; }
+      .btn-success { background: #16A34A; color: white; }
+      .btn-success:hover { background: #15803D; }
+      .login-box { max-width: 400px; margin: 5rem auto; padding: 2rem; border: 1px solid var(--border); border-radius: var(--radius); }
+      .badge { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+      .badge-visible { background: #D1FAE5; color: #065F46; }
+      .badge-hidden { background: #FEE2E2; color: #991B1B; }
+      .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; }
+      .modal.active { display: flex; }
+      .modal-content { background: white; padding: 2rem; border-radius: var(--radius); max-width: 500px; width: 90%; }
+        @media (max-width: 768px) {
+          .admin-wrapper { flex-direction: column; }
+          .admin-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav container">
+            <a href="index.html" class="logo">CodeCraft <span>Academy</span></a>
+            <div class="nav-menu" id="nav-menu">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                    <li><a href="courses.html" class="nav-link">Programs</a></li>
+                    <li><a href="blog.html" class="nav-link">Blog</a></li>
+                    <li><a href="contact.html" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-close" id="nav-close">×</div>
+            </div>
+            <div class="nav-actions">
+                <a href="admin.html" class="btn btn-outline active">Admin</a>
+                <div class="nav-toggle" id="nav-toggle">☰</div>
+            </div>
+        </nav>
+    </header>
+
+    <div id="login-box" class="login-box">
+        <h2>Admin Login</h2>
+        <p style="color:var(--text-light);margin-bottom:1rem;">Username: admin | Password: admin123</p>
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="admin">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="admin123">
+        </div>
+        <button class="btn btn-primary" onclick="login()">Login</button>
+    </div>
+
+    <div id="admin-dashboard" style="display:none;">
+        <div class="admin-wrapper">
+            <aside class="admin-sidebar">
+                <h3>Dashboard</h3>
+                <ul class="admin-nav">
+                    <li><button class="tab-btn active" data-tab="dashboard">📊 Overview</button></li>
+                    <li><button class="tab-btn" data-tab="courses">📚 Programs</button></li>
+                    <li><button class="tab-btn" data-tab="blog">📝 Blog Posts</button></li>
+                    <li><button class="tab-btn" data-tab="messages">💬 Messages</button></li>
+                    <li><button class="tab-btn" data-tab="settings">⚙️ Settings</button></li>
+                    <li><button onclick="logout()" style="margin-top:1rem;color:#DC2626;">🚪 Logout</button></li>
+                </ul>
+            </aside>
+
+            <main class="admin-content">
+                <div id="dashboard" class="admin-tab active">
+                    <h2>Overview</h2>
+                    <div class="stats-grid">
+                        <div class="stat-box"><h3 id="stat-courses">0</h3><p>Total Programs</p></div>
+                        <div class="stat-box"><h3 id="stat-posts">0</h3><p>Blog Posts</p></div>
+                        <div class="stat-box"><h3 id="stat-messages">0</h3><p>New Messages</p></div>
+                    </div>
+                </div>
+
+                <div id="courses" class="admin-tab">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                        <h2>Manage Programs</h2>
+                        <button class="btn btn-primary" onclick="openCourseModal()">+ Add Program</button>
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>Title</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="courses-table"></tbody>
+                    </table>
+                </div>
+
+                <div id="blog" class="admin-tab">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+                        <h2>Manage Blog Posts</h2>
+                        <button class="btn btn-primary" onclick="openPostModal()">+ Add Post</button>
+                    </div>
+                    <table class="data-table">
+                        <thead><tr><th>Title</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="posts-table"></tbody>
+                    </table>
+                </div>
+
+                <div id="messages" class="admin-tab">
+                    <h2>Contact Messages</h2>
+                    <table class="data-table">
+                        <thead><tr><th>Name</th><th>Email</th><th>Subject</th><th>Date</th><th>Actions</th></tr></thead>
+                        <tbody id="messages-table"></tbody>
+                    </table>
+                </div>
+
+                <div id="settings" class="admin-tab">
+                    <h2>Site Settings</h2>
+                    <form id="settings-form">
+                        <div class="form-group">
+                            <label>Site Name</label>
+                            <input type="text" id="site-name">
+                        </div>
+                        <div class="form-group">
+                            <label>Tagline</label>
+                            <input type="text" id="site-tagline">
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Email</label>
+                            <input type="email" id="site-email">
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Phone</label>
+                            <input type="text" id="site-phone">
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Settings</button>
+                    </form>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="course-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="course-modal-title">Add Program</h3>
+            <form id="course-form">
+                <input type="hidden" id="course-id">
+                <div class="form-group"><label>Title</label><input type="text" id="course-title" required></div>
+                <div class="form-group"><label>Description</label><textarea id="course-desc" rows="3" required></textarea></div>
+                <div class="form-group"><label>Price</label><input type="text" id="course-price" placeholder="Rs. 25,000" required></div>
+                <div class="form-group"><label>Image URL</label><input type="text" id="course-img" placeholder="https://..." required></div>
+                <div style="display:flex;gap:1rem;">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('course-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="post-modal" class="modal">
+        <div class="modal-content">
+            <h3 id="post-modal-title">Add Post</h3>
+            <form id="post-form">
+                <input type="hidden" id="post-id">
+                <div class="form-group"><label>Title</label><input type="text" id="post-title" required></div>
+                <div class="form-group"><label>Content</label><textarea id="post-content" rows="5" required></textarea></div>
+                <div style="display:flex;gap:1rem;">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('post-modal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

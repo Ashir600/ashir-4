@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programs - CodeCraft Academy</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav container">
+            <a href="index.html" class="logo">CodeCraft <span>Academy</span></a>
+            <div class="nav-menu" id="nav-menu">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="nav-link">Home</a></li>
+                    <li><a href="about.html" class="nav-link">About</a></li>
+                    <li><a href="courses.html" class="nav-link active">Programs</a></li>
+                    <li><a href="blog.html" class="nav-link">Blog</a></li>
+                    <li><a href="contact.html" class="nav-link">Contact</a></li>
+                </ul>
+                <div class="nav-close" id="nav-close">×</div>
+            </div>
+            <div class="nav-actions">
+                <a href="admin.html" class="btn btn-outline">Admin</a>
+                <div class="nav-toggle" id="nav-toggle">☰</div>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section class="page-header">
+            <div class="container">
+                <h1>Our Bootcamp Programs</h1>
+                <p>Choose your path. 3-6 months to job-ready skills</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="container">
+                <div class="course-grid" id="course-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 CodeCraft Academy. All rights reserved. | <a href="admin.html">Admin Portal</a></p>
+        </div>
+    </footer>
+
+   <script src="js/main.js"></script>
+<script>
+    // Agar localStorage khaali hai to default courses daal do
+    if (!localStorage.getItem('courses')) {
+        const defaultCourses = [
+            {id:1, title:'Full Stack Web Development', desc:'HTML, CSS, JavaScript, React, Node.js. Build 5 full-stack projects.', price:'Rs. 25,000', img:'https://images.unsplash.com/photo-1621839673705-6617adf9e890?w=500', visible:true},
+            {id:2, title:'Python for Beginners', desc:'From zero to automation. Python, APIs, Data Analysis basics.', price:'Rs. 15,000', img:'https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=500', visible:true},
+            {id:3, title:'Data Structures & Algorithms', desc:'Crack coding interviews. Arrays, Linked Lists, Trees, DP.', price:'Rs. 18,000', img:'https://images.unsplash.com/photo-1515879218367-8466d910aaa4?w=500', visible:true},
+            {id:4, title:'Mobile App Development', desc:'React Native. Build iOS + Android apps with one codebase.', price:'Rs. 28,000', img:'https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=500', visible:true}
+        ];
+        localStorage.setItem('courses', JSON.stringify(defaultCourses));
+    }
+
+    const courses = JSON.parse(localStorage.getItem('courses')) || [];
+    document.getElementById('course-list').innerHTML = courses.filter(c => c.visible).map(c => `
+        <div class="course-card">
+            <img src="${c.img}" alt="${c.title}">
+            <div class="course-content">
+                <h3>${c.title}</h3>
+                <p>${c.desc}</p>
+                <p class="course-price">${c.price}</p>
+                <a href="contact.html" class="btn btn-primary">Apply Now</a>
+            </div>
+        </div>
+    `).join('') || '<p style="text-align:center;">No programs available yet.</p>';
+</script>
+</body>
+</html>
